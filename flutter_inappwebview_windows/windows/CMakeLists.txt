@@ -28,14 +28,13 @@ if(NOT NUGET)
   message(NOTICE "Nuget is not installed! The flutter_inappwebview_windows plugin requires it. Check https://inappwebview.dev/docs/intro#setup-windows")
 endif()
 
-add_custom_target(${PROJECT_NAME}_DEPS ALL)
-add_custom_command(
-  TARGET ${PROJECT_NAME}_DEPS PRE_BUILD
-  COMMAND ${NUGET} install Microsoft.Windows.ImplementationLibrary -Version ${WIL_VERSION} -ExcludeVersion -OutputDirectory ${CMAKE_BINARY_DIR}/packages
-  COMMAND ${NUGET} install Microsoft.Windows.CppWinRT -Version ${CPP_WINRT_VERSION} -ExcludeVersion -OutputDirectory ${CMAKE_BINARY_DIR}/packages
-  COMMAND ${NUGET} install Microsoft.Web.WebView2 -Version ${WEBVIEW_VERSION} -ExcludeVersion -OutputDirectory ${CMAKE_BINARY_DIR}/packages
-  COMMAND ${NUGET} install nlohmann.json -Version ${NLOHMANN_JSON_VERSION} -ExcludeVersion -OutputDirectory ${CMAKE_BINARY_DIR}/packages
-  DEPENDS ${NUGET}
+add_custom_target(${PROJECT_NAME}_DEPS ALL
+  COMMAND ${CMAKE_COMMAND}
+    "-DNUGET=${NUGET}"
+    "-DPACKAGES_DIR=${CMAKE_BINARY_DIR}/packages"
+    "-DSPECS=Microsoft.Windows.ImplementationLibrary|${WIL_VERSION}|build/native/Microsoft.Windows.ImplementationLibrary.targets;Microsoft.Windows.CppWinRT|${CPP_WINRT_VERSION}|bin/cppwinrt.exe;Microsoft.Web.WebView2|${WEBVIEW_VERSION}|build/native/Microsoft.Web.WebView2.targets;nlohmann.json|${NLOHMANN_JSON_VERSION}|build/native/nlohmann.json.targets"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/ensure_nuget_packages.cmake"
+  VERBATIM
 )
 
 # Any new source files that you add to the plugin should be added here.
